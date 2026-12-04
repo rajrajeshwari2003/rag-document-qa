@@ -88,6 +88,7 @@ def test_prompt_numbers_passages_and_parses_citations(retriever):
     assert "[1]" in prompt and "[2]" in prompt and "Question: Who were the Normans?" in prompt
     assert NOT_FOUND in SYSTEM
     assert cited_passages("Norse raiders [1], later Normandy [3][1].") == [1, 3]
+    assert cited_passages("Norman French 【4】 and 【 2 】.") == [2, 4]  # gpt-oss citation style
 
 
 def test_squad_style_scoring():

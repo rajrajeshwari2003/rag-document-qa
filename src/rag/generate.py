@@ -23,8 +23,16 @@ def build_prompt(question: str, hits: list[Hit]) -> str:
     return f"Context passages:\n{ctx}\n\nQuestion: {question}\nAnswer:"
 
 
+_CITE_ALT = re.compile(r"[【［]\s*(\d+)\s*[】］]")  # some models (gpt-oss) cite as 【4】
+
+
+def normalize_citations(answer: str) -> str:
+    """Rewrite full-width citation brackets as plain [n] so they display and parse consistently."""
+    return _CITE_ALT.sub(r"[\1]", answer)
+
+
 def cited_passages(answer: str) -> list[int]:
-    return sorted({int(n) for n in re.findall(r"\[(\d+)\]", answer)})
+    return sorted({int(n) for n in re.findall(r"\[(\d+)\]", normalize_citations(answer))})
 
 
 def answer(question: str, hits: list[Hit], api_key: str | None = None,
@@ -41,4 +49,4 @@ def answer(question: str, hits: list[Hit], api_key: str | None = None,
                   {"role": "user", "content": build_prompt(question, hits)}],
         extra_body={"reasoning_effort": "low"} if "gpt-oss" in model else None,
     )
-    return (resp.choices[0].message.content or "").strip() or NOT_FOUND
+    return normalize_citations((resp.choices[0].message.content or "").strip()) or NOT_FOUND
