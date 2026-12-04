@@ -6,7 +6,9 @@ import re
 
 from .retriever import Hit
 
-DEFAULT_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+# Groq retired Llama 3.3 70B on free/developer tiers (Aug 2026); gpt-oss-120b is its recommended replacement.
+# Override with the GROQ_MODEL env var / Streamlit secret when Groq's model list changes.
+DEFAULT_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 NOT_FOUND = "I could not find the answer in the provided documents."
 
 SYSTEM = f"""You answer questions using ONLY the numbered context passages.
@@ -33,8 +35,10 @@ def answer(question: str, hits: list[Hit], api_key: str | None = None,
     resp = client.chat.completions.create(
         model=model,
         temperature=temperature,
-        max_tokens=300,
+        # gpt-oss is a reasoning model: its hidden reasoning counts toward max_tokens, so leave headroom
+        max_tokens=1024,
         messages=[{"role": "system", "content": SYSTEM},
                   {"role": "user", "content": build_prompt(question, hits)}],
+        extra_body={"reasoning_effort": "low"} if "gpt-oss" in model else None,
     )
-    return resp.choices[0].message.content.strip()
+    return (resp.choices[0].message.content or "").strip() or NOT_FOUND

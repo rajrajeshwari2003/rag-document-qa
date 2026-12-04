@@ -50,6 +50,15 @@ def server_key() -> str | None:
     return os.getenv("GROQ_API_KEY")
 
 
+def groq_model() -> str:
+    try:
+        if "GROQ_MODEL" in st.secrets:
+            return st.secrets["GROQ_MODEL"]
+    except FileNotFoundError:
+        pass
+    return DEFAULT_MODEL
+
+
 def groq_key() -> str | None:
     return server_key() or st.session_state.get("user_key") or None
 
@@ -70,7 +79,7 @@ with st.sidebar:
     if not server_key():
         st.text_input("Groq API key (optional)", type="password", key="user_key",
                       help="Free at console.groq.com. Without a key the app shows retrieved passages only.")
-    st.caption(f"LLM: {DEFAULT_MODEL} via Groq · Embeddings: all-MiniLM-L6-v2 · Reranker: ms-marco-MiniLM-L-6-v2")
+    st.caption(f"LLM: {groq_model()} via Groq · Embeddings: all-MiniLM-L6-v2 · Reranker: ms-marco-MiniLM-L-6-v2")
 
 st.title("RAG document Q&A")
 st.caption("Ask questions about documents. Answers come only from retrieved passages, with numbered citations. "
@@ -118,7 +127,7 @@ with tab_ask:
         if key:
             with st.spinner("Generating a grounded answer..."):
                 try:
-                    reply = answer(question, hits, api_key=key)
+                    reply = answer(question, hits, api_key=key, model=groq_model())
                 except Exception as e:  # network / auth / rate limit
                     reply = None
                     st.error(f"The LLM call failed: {e}", title="Could not generate an answer")

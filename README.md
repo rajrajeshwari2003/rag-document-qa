@@ -41,7 +41,7 @@ documents ──► chunk (900 chars, 150 overlap, sentence-aware, PDF page labe
                  │
      cross-encoder rerank (ms-marco-MiniLM-L-6-v2) ──► top k passages
                  │
-     LLM (Llama 3.3 70B via Groq) with numbered passages
+     LLM (gpt-oss-120b via Groq, set by GROQ_MODEL) with numbered passages
      → answer with [n] citations, or "I could not find the answer…"
 ```
 
@@ -86,5 +86,5 @@ docker run -p 8501:8501 -e GROQ_API_KEY=... rag-qa
 
 ## Tech
 
-Python · sentence-transformers · FAISS · rank-bm25 · Groq (Llama 3.3 70B) · Streamlit · pypdf · pandas ·
+Python · sentence-transformers · FAISS · rank-bm25 · Groq (gpt-oss-120b) · Streamlit · pypdf · pandas ·
 matplotlib · pytest · Docker · GitHub Actions
