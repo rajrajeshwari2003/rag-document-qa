@@ -1,0 +1,42 @@
+﻿{
+  "n_questions": 500,
+  "n_passages": 1204,
+  "results": [
+    {
+      "retriever": "BM25 (keyword)",
+      "recall@1": 0.796,
+      "recall@3": 0.902,
+      "recall@5": 0.928,
+      "recall@10": 0.962,
+      "mrr@10": 0.8552,
+      "latency_ms": 2.6
+    },
+    {
+      "retriever": "Dense (MiniLM vectors)",
+      "recall@1": 0.65,
+      "recall@3": 0.832,
+      "recall@5": 0.888,
+      "recall@10": 0.93,
+      "mrr@10": 0.7502,
+      "latency_ms": 19.5
+    },
+    {
+      "retriever": "Hybrid (RRF)",
+      "recall@1": 0.778,
+      "recall@3": 0.918,
+      "recall@5": 0.95,
+      "recall@10": 0.984,
+      "mrr@10": 0.8528,
+      "latency_ms": 21.4
+    },
+    {
+      "retriever": "Hybrid + cross-encoder rerank",
+      "recall@1": 0.88,
+      "recall@3": 0.968,
+      "recall@5": 0.982,
+      "recall@10": 0.998,
+      "mrr@10": 0.9244,
+      "latency_ms": 3352.5
+    }
+  ]
+}

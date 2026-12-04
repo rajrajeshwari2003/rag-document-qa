@@ -1,0 +1,5 @@
+﻿retriever,recall@1,recall@3,recall@5,recall@10,mrr@10,latency_ms
+BM25 (keyword),0.796,0.902,0.928,0.962,0.8552,2.6
+Dense (MiniLM vectors),0.65,0.832,0.888,0.93,0.7502,19.5
+Hybrid (RRF),0.778,0.918,0.95,0.984,0.8528,21.4
+Hybrid + cross-encoder rerank,0.88,0.968,0.982,0.998,0.9244,3352.5

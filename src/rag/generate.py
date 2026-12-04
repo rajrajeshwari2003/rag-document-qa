@@ -1,0 +1,40 @@
+"""Grounded answer generation with citations, using an LLM served by Groq."""
+from __future__ import annotations
+
+import os
+import re
+
+from .retriever import Hit
+
+DEFAULT_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+NOT_FOUND = "I could not find the answer in the provided documents."
+
+SYSTEM = f"""You answer questions using ONLY the numbered context passages.
+Rules:
+- Cite every claim with the passage number in square brackets, e.g. [2].
+- If the passages do not contain the answer, reply exactly: "{NOT_FOUND}"
+- Be concise: at most 3 sentences. Do not use outside knowledge."""
+
+
+def build_prompt(question: str, hits: list[Hit]) -> str:
+    ctx = "\n\n".join(f"[{i + 1}] (source: {h.chunk.source})\n{h.chunk.text}" for i, h in enumerate(hits))
+    return f"Context passages:\n{ctx}\n\nQuestion: {question}\nAnswer:"
+
+
+def cited_passages(answer: str) -> list[int]:
+    return sorted({int(n) for n in re.findall(r"\[(\d+)\]", answer)})
+
+
+def answer(question: str, hits: list[Hit], api_key: str | None = None,
+           model: str = DEFAULT_MODEL, temperature: float = 0.0) -> str:
+    from groq import Groq
+
+    client = Groq(api_key=api_key or os.environ["GROQ_API_KEY"])
+    resp = client.chat.completions.create(
+        model=model,
+        temperature=temperature,
+        max_tokens=300,
+        messages=[{"role": "system", "content": SYSTEM},
+                  {"role": "user", "content": build_prompt(question, hits)}],
+    )
+    return resp.choices[0].message.content.strip()

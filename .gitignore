@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.pytest_cache/
+.streamlit/secrets.toml
+.claude/
+# Raw SQuAD file is re-downloadable (see README); the built benchmark in data/benchmark is committed
+data/raw/*
+!data/raw/.gitkeep

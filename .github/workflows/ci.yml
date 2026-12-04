@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install (CPU-only torch)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: Unit tests
+        run: pytest -q
+      - name: Smoke test with the real models
+        run: |
+          python -c "
+          from src.rag.evaluate import load_corpus
+          from src.rag.retriever import HybridRetriever
+          import numpy as np
+          r = HybridRetriever(load_corpus(), embeddings=np.load('data/benchmark/passage_embeddings.npy'))
+          hits = r.search('How many volumes does the University of Chicago library hold?', k=3)
+          print([h.chunk.source for h in hits])
+          assert hits[0].chunk.source == 'University of Chicago'
+          "
